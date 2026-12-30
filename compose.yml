@@ -1,0 +1,30 @@
+---
+# docker compose up               preview the theme at http://localhost:8123
+# docker compose run --rm lint    run the pull request check
+x-theme-dev: &theme-dev
+  image: homeassistant/home-assistant:stable
+  init: true
+  working_dir: /theme
+  volumes:
+    - .:/theme
+  entrypoint:
+    - sh
+    - -ec
+    - |
+      rm -rf /opt/theme-dev
+      git clone --quiet --depth 1 https://github.com/home-assistant-community-themes/.github /opt/theme-dev
+      /opt/theme-dev/preview/setup
+      exec "$$@"
+    - sh
+
+services:
+  preview:
+    <<: *theme-dev
+    command: theme-preview
+    ports:
+      - 127.0.0.1:8123:8123
+
+  lint:
+    <<: *theme-dev
+    command: theme-lint
+    profiles: [lint]
